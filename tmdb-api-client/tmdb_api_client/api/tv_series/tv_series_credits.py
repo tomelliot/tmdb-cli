@@ -1,0 +1,188 @@
+from http import HTTPStatus
+from typing import Any
+from urllib.parse import quote
+
+import httpx
+
+from ... import errors
+from ...client import AuthenticatedClient, Client
+from ...models.credits_ import Credits
+from ...models.error import Error
+from ...types import UNSET, Response, Unset
+
+
+def _get_kwargs(
+    series_id: int,
+    *,
+    language: str | Unset = "en-US",
+) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["language"] = language
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
+    _kwargs: dict[str, Any] = {
+        "method": "get",
+        "url": "/tv/{series_id}/credits".format(
+            series_id=quote(str(series_id), safe=""),
+        ),
+        "params": params,
+    }
+
+    return _kwargs
+
+
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Credits | Error | None:
+    if response.status_code == 200:
+        response_200 = Credits.from_dict(response.json())
+
+        return response_200
+
+    if response.status_code == 401:
+        response_401 = Error.from_dict(response.json())
+
+        return response_401
+
+    if response.status_code == 404:
+        response_404 = Error.from_dict(response.json())
+
+        return response_404
+
+    if response.status_code == 429:
+        response_429 = Error.from_dict(response.json())
+
+        return response_429
+
+    if client.raise_on_unexpected_status:
+        raise errors.UnexpectedStatus(response.status_code, response.content)
+    else:
+        return None
+
+
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> Response[Credits | Error]:
+    return Response(
+        status_code=HTTPStatus(response.status_code),
+        content=response.content,
+        headers=response.headers,
+        parsed=_parse_response(client=client, response=response),
+    )
+
+
+def sync_detailed(
+    series_id: int,
+    *,
+    client: AuthenticatedClient | Client,
+    language: str | Unset = "en-US",
+) -> Response[Credits | Error]:
+    """Credits
+
+    Args:
+        series_id (int):
+        language (str | Unset):  Default: 'en-US'.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Credits | Error]
+    """
+
+    kwargs = _get_kwargs(
+        series_id=series_id,
+        language=language,
+    )
+
+    response = client.get_httpx_client().request(
+        **kwargs,
+    )
+
+    return _build_response(client=client, response=response)
+
+
+def sync(
+    series_id: int,
+    *,
+    client: AuthenticatedClient | Client,
+    language: str | Unset = "en-US",
+) -> Credits | Error | None:
+    """Credits
+
+    Args:
+        series_id (int):
+        language (str | Unset):  Default: 'en-US'.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Credits | Error
+    """
+
+    return sync_detailed(
+        series_id=series_id,
+        client=client,
+        language=language,
+    ).parsed
+
+
+async def asyncio_detailed(
+    series_id: int,
+    *,
+    client: AuthenticatedClient | Client,
+    language: str | Unset = "en-US",
+) -> Response[Credits | Error]:
+    """Credits
+
+    Args:
+        series_id (int):
+        language (str | Unset):  Default: 'en-US'.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Credits | Error]
+    """
+
+    kwargs = _get_kwargs(
+        series_id=series_id,
+        language=language,
+    )
+
+    response = await client.get_async_httpx_client().request(**kwargs)
+
+    return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    series_id: int,
+    *,
+    client: AuthenticatedClient | Client,
+    language: str | Unset = "en-US",
+) -> Credits | Error | None:
+    """Credits
+
+    Args:
+        series_id (int):
+        language (str | Unset):  Default: 'en-US'.
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Credits | Error
+    """
+
+    return (
+        await asyncio_detailed(
+            series_id=series_id,
+            client=client,
+            language=language,
+        )
+    ).parsed
